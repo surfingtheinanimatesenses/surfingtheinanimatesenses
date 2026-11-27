@@ -1,20 +1,18 @@
 # Hi, I'm Archit Shukla
 
-**B.Tech Computer Science & Engineering Undergraduate (Batch 2026–2030)**  
-K.R. Mangalam University, Gurugram | Roll No: `2601010043`
-
-I am building my foundations in systems programming, Linux CLI workflows, shell automation, and full-stack software development.
+**B.Tech CSE Freshman (Batch 2026–2030)** &bull; K.R. Mangalam University, Gurugram (`2601010043`)  
+Focused on **C++**, **System Architecture**, and **Competitive Programming** — building foundational skills in **low-level software engineering** and **network analysis**.
 
 ---
 
 ## Technical Skills
 
-| Category | Technologies & Tools |
+| Category | Technologies & Focus Areas |
 | :--- | :--- |
 | **Languages** | C++, Python, Rust, Bash / Shell Scripting, HTML5, CSS3 |
-| **Developer Tools** | Git, GitHub, GitHub Pages, Linux Terminal (Ubuntu/WSL2), VS Code, `curl`, `jq` |
-| **Core Concepts** | OOP, Memory Management, Data Structures, REST APIs, Linux File Systems |
-| **Coding Platforms** | [HackerRank (`zdarkxks`)](https://www.hackerrank.com/profile/zdarkxks) &bull; [LeetCode (`surfingtheinanimatesenses`)](https://leetcode.com/u/surfingtheinanimatesenses/) &bull; [freeCodeCamp](https://www.freecodecamp.org/surfingtheinanimatesenses) |
+| **Core Focus** | System Architecture, Competitive Programming, Low-Level Software Engineering, Network Analysis, OOP, Memory Management |
+| **Tools & Platforms** | Git, GitHub, GitHub Pages, Linux Terminal (Ubuntu/WSL2), VS Code, `curl`, `jq` |
+| **Coding Profiles** | [HackerRank (`zdarkxks`)](https://www.hackerrank.com/profile/zdarkxks) &bull; [LeetCode (`surfingtheinanimatesenses`)](https://leetcode.com/u/surfingtheinanimatesenses/) &bull; [freeCodeCamp](https://www.freecodecamp.org/surfingtheinanimatesenses) |
 
 ---
 
