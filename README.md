@@ -9,7 +9,7 @@ Focused on **C++**, **System Architecture**, and **Competitive Programming** —
 
 | Category | Technologies & Focus Areas |
 | :--- | :--- |
-| **Languages** | C++, Python, Rust, Bash / Shell Scripting, HTML5, CSS3 |
+| **Languages** | C++, Python, Rust, Bash / Shell Scripting, JavaScript, HTML5, CSS3 |
 | **Core Focus** | System Architecture, Competitive Programming, Low-Level Software Engineering, Network Analysis, OOP, Memory Management |
 | **Tools & Platforms** | Git, GitHub, GitHub Pages, Linux Terminal (Ubuntu/WSL2), VS Code, `curl`, `jq` |
 | **Coding Profiles** | [HackerRank (`zdarkxks`)](https://www.hackerrank.com/profile/zdarkxks) &bull; [LeetCode (`surfingtheinanimatesenses`)](https://leetcode.com/u/surfingtheinanimatesenses/) &bull; [freeCodeCamp](https://www.freecodecamp.org/surfingtheinanimatesenses) |
@@ -21,6 +21,7 @@ Focused on **C++**, **System Architecture**, and **Competitive Programming** —
 | Project | Description | Stack | Link |
 | :--- | :--- | :--- | :--- |
 | **DeveloperPortfolio** | CSE103 Capstone — Linux profiling, Bash automation (`sysinfo.sh`, `backup.sh`), REST APIs, technical resume, roadmap & GitHub Pages site | Linux, Bash, Git, curl, jq, HTML/CSS | [View Repo](https://github.com/surfingtheinanimatesenses/DeveloperPortfolio) &bull; [Live Site](https://surfingtheinanimatesenses.github.io/DeveloperPortfolio) |
+| **AXIOM // 2D (`axiom-physics`)** | 2D rigid-body physics sandbox with custom 60fps Canvas rendering, spring-mass fiber mesh, fluid drag, Web Audio synthesis & natural-language rule compiler | JavaScript, Canvas, Matter.js, Web Audio | [View Repo](https://github.com/surfingtheinanimatesenses/axiom-physics) &bull; [Live Demo](https://axiom-physics.vercel.app) |
 | **Campus-Ghosts** | Privacy-preserving coding duel arena with SHA-256 identity commitments and live 1v1 match telemetry | Python, FastAPI, SQLite | [View Repo](https://github.com/surfingtheinanimatesenses/Campus-Ghosts) |
 | **cse103-lab-LAB3** | Git workflow automation, Conventional Commits, and Markdown lab documentation | Git, Python, Bash | [View Repo](https://github.com/surfingtheinanimatesenses/cse103-lab-LAB3) |
 
