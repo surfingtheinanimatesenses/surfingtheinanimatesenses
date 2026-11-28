@@ -1,6 +1,6 @@
-# heyy, I'm Archit Shukla <3
+# Hi, I'm Archit Shukla
 
-**B.Tech CSE Freshman (Batch 2026–2030)** &bull; K.R. Mangalam University, Gurugram 
+**B.Tech CSE Freshman (Batch 2026–2030)** &bull; K.R. Mangalam University, Gurugram (`2601010043`)  
 Focused on **C++**, **System Architecture**, and **Competitive Programming** — building foundational skills in **low-level software engineering** and **network analysis**.
 
 ---
@@ -12,7 +12,7 @@ Focused on **C++**, **System Architecture**, and **Competitive Programming** —
 | **Languages** | C++, Python, Rust, Bash / Shell Scripting, JavaScript, HTML5, CSS3 |
 | **Core Focus** | System Architecture, Competitive Programming, Low-Level Software Engineering, Network Analysis, OOP, Memory Management |
 | **Tools & Platforms** | Git, GitHub, GitHub Pages, Linux Terminal (Ubuntu/WSL2), VS Code, `curl`, `jq` |
-| **Coding Profiles** | [HackerRank (`zdarkxks`)](https://www.hackerrank.com/profile/zdarkxks) &bull; [LeetCode (`surfingtheinanimatesenses`)](https://leetcode.com/u/surfingtheinanimatesenses/) &bull; [freeCodeCamp](https://www.freecodecamp.org/surfingtheinanimatesenses) | [CodeForces](https://codeforces.com/profile/archiearchuarchitt)
+| **Coding Profiles** | [Codeforces (`archiearchuarchitt`)](https://codeforces.com/profile/archiearchuarchitt) &bull; [LeetCode (`surfingtheinanimatesenses`)](https://leetcode.com/u/surfingtheinanimatesenses/) &bull; [HackerRank (`zdarkxks`)](https://www.hackerrank.com/profile/zdarkxks) &bull; [freeCodeCamp](https://www.freecodecamp.org/surfingtheinanimatesenses) |
 
 ---
 
@@ -31,6 +31,5 @@ Focused on **C++**, **System Architecture**, and **Competitive Programming** —
 
 - **Portfolio Website:** https://surfingtheinanimatesenses.github.io/DeveloperPortfolio
 - **LinkedIn:** https://www.linkedin.com/in/vedicvigilante
-- **Email:** `archiearchuarchitt@gmail.com`
-
-*damn lab forcing the young sensitive man to put corny stuff on his niche github profile :(*
+- **Codeforces:** https://codeforces.com/profile/archiearchuarchitt
+- **Email:** `2601010043@krmu.edu.in`
