@@ -12,7 +12,7 @@ Focused on **C++**, **System Architecture**, and **Competitive Programming** —
 | **Languages** | C++, Python, Rust, Bash / Shell Scripting, JavaScript, HTML5, CSS3 |
 | **Core Focus** | System Architecture, Competitive Programming, Low-Level Software Engineering, Network Analysis, OOP, Memory Management |
 | **Tools & Platforms** | Git, GitHub, GitHub Pages, Linux Terminal (Ubuntu/WSL2), VS Code, `curl`, `jq` |
-| **Coding Profiles** | [HackerRank (`zdarkxks`)](https://www.hackerrank.com/profile/zdarkxks) &bull; [LeetCode (`surfingtheinanimatesenses`)](https://leetcode.com/u/surfingtheinanimatesenses/) &bull; [freeCodeCamp](https://www.freecodecamp.org/surfingtheinanimatesenses) |
+| **Coding Profiles** | [HackerRank (`zdarkxks`)](https://www.hackerrank.com/profile/zdarkxks) &bull; [LeetCode (`surfingtheinanimatesenses`)](https://leetcode.com/u/surfingtheinanimatesenses/) &bull; [freeCodeCamp](https://www.freecodecamp.org/surfingtheinanimatesenses) | [CodeForces](https://codeforces.com/profile/archiearchuarchitt)
 
 ---
 
