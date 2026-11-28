@@ -1,4 +1,4 @@
-# Hi, I'm Archit Shukla
+# heyy, I'm Archit Shukla <3
 
 **B.Tech CSE Freshman (Batch 2026–2030)** &bull; K.R. Mangalam University, Gurugram (`2601010043`)  
 Focused on **C++**, **System Architecture**, and **Competitive Programming** — building foundational skills in **low-level software engineering** and **network analysis**.
@@ -31,4 +31,6 @@ Focused on **C++**, **System Architecture**, and **Competitive Programming** —
 
 - **Portfolio Website:** https://surfingtheinanimatesenses.github.io/DeveloperPortfolio
 - **LinkedIn:** https://www.linkedin.com/in/vedicvigilante
-- **Email:** `2601010043@krmu.edu.in`
+- **Email:** `archiearchuarchitt@gmail.com`
+
+*damn lab forcing the young sensitive man to put corny stuff on his niche github profile :(*
