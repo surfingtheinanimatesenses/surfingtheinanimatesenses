@@ -1,6 +1,6 @@
 # heyy, I'm Archit Shukla <3
 
-**B.Tech CSE Freshman (Batch 2026–2030)** &bull; K.R. Mangalam University, Gurugram (`2601010043`)  
+**B.Tech CSE Freshman (Batch 2026–2030)** &bull; K.R. Mangalam University, Gurugram 
 Focused on **C++**, **System Architecture**, and **Competitive Programming** — building foundational skills in **low-level software engineering** and **network analysis**.
 
 ---
