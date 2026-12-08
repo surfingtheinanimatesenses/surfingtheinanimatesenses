@@ -1,0 +1,27 @@
+{
+  "username": "surfingtheinanimatesenses",
+  "profile_tagline": "c++ & software engineering  ·  indie game dev  ·  open source",
+  "projects": [
+    {
+      "repo": "axiom-physics",
+      "title": "axiom-physics",
+      "tagline": "2D rigid-body physics sandbox with custom canvas renderer and natural-language law compiler.",
+      "stack": ["JavaScript", "Canvas", "Matter.js"],
+      "motif": "physics",
+      "badge": "side toy",
+      "live_url": "https://axiom-physics.vercel.app",
+      "fallback_stars": 2,
+      "fallback_language": "JavaScript"
+    },
+    {
+      "repo": "Campus-Ghosts",
+      "title": "Campus-Ghosts",
+      "tagline": "Privacy-preserving coding duel arena with anti-cheat telemetry and Elo matchmaking.",
+      "stack": ["Python", "FastAPI", "SQLite"],
+      "motif": "telemetry",
+      "badge": "hackathon",
+      "fallback_stars": 2,
+      "fallback_language": "Python"
+    }
+  ]
+}

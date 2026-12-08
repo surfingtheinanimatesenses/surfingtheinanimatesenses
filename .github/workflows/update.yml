@@ -1,0 +1,44 @@
+name: Refresh Procedural Profile SVGs
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "projects.json"
+      - "scripts/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build-svgs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate procedural SVGs and update README
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/build_all.py
+
+      - name: Commit updated assets if changed
+        run: |
+          if [[ -n "$(git status --porcelain assets README.md)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets README.md
+            git commit -m "chore: refresh procedural profile SVGs"
+            git push
+          else
+            echo "No SVG or README changes detected."
+          fi
