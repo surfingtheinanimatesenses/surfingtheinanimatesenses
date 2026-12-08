@@ -79,6 +79,11 @@ LANG_COLORS: dict[str, dict[str, str]] = {
     },
 }
 
+CONTRIB_COLORS: dict[str, list[str]] = {
+    "dark": ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"],
+    "light": ["#ebe8e0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
+}
+
 
 def fmt(value: float) -> str:
     """Format float to 1 decimal place without '-0.0' artifacts."""

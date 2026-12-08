@@ -14,8 +14,10 @@ MAX_BYTES = 340_000
 
 sys.path.insert(0, str(SCRIPTS_DIR))
 import build_svgs  # noqa: E402
+import gen_contrib_diorama  # noqa: E402
 import gen_footer  # noqa: E402
 import gen_hero  # noqa: E402
+import gen_workbench  # noqa: E402
 
 
 def validate_svg(path: Path) -> None:
@@ -58,6 +60,8 @@ def validate_svg(path: Path) -> None:
 def main() -> None:
     gen_hero.main()
     build_svgs.main()
+    gen_workbench.main()
+    gen_contrib_diorama.main()
     gen_footer.main()
 
     svgs = sorted(ASSETS.glob("*.svg"))
