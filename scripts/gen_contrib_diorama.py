@@ -1,9 +1,11 @@
-"""Live GitHub Contribution Diorama with Machinarium Tin-Bot & Hylics Crescent Wanderer.
+"""Live GitHub Contribution Diorama with Machinarium Josef (+ Bird) & Hylics 2 Wayne.
 
 Fetches live contribution calendar from GitHub (with deterministic offline fallback),
-renders the 53-week green commit matrix, and animates two custom procedural characters:
-  - Upper ridge (L->R): Machinarium-inspired Clockwork Tin-Bot hopping over commit peaks
-  - Lower rail (R->L): Hylics-inspired Crescent-Horned Wanderer with flowing claymation cloak
+renders the 53x7 green commit matrix, and animates two authentic procedural characters:
+  - Upper ridge (L->R): Machinarium's Josef (big dome helmet, binocular goggles,
+    rimmed flange, skinny ribbed tin torso, pincer arms) + flying mechanical bird
+  - Lower rail (R->L): Hylics 2's Wayne (acid-lemon crescent-moon head, popped
+    midnight-cobalt jacket, long lanky striding legs)
 """
 
 from __future__ import annotations
@@ -29,11 +31,11 @@ ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 
 WIDTH = 880
-HEIGHT = 286
+HEIGHT = 316
 
 GRID_X0 = 42.5
 PITCH_X = 15.0
-GRID_Y0 = 114.0
+GRID_Y0 = 128.0
 PITCH_Y = 14.0
 CELL_SIZE = 11.2
 N_COLS = 53
@@ -49,7 +51,7 @@ def _fallback_grid() -> tuple[list[list[int]], str]:
     ]
     for c, r, lvl in samples:
         grid[c][r] = lvl
-    return grid, "142"
+    return grid, "143"
 
 
 def fetch_contributions(username: str) -> tuple[list[list[int]], str]:
@@ -85,7 +87,6 @@ def fetch_contributions(username: str) -> tuple[list[list[int]], str]:
 
     parsed.sort(key=lambda item: item[0])
     min_date = parsed[0][0]
-    # GitHub week starts on Sunday: weekday() Mon=0..Sun=6 -> (weekday+1)%7 gives Sun=0..Sat=6
     start_sunday = min_date - datetime.timedelta(days=(min_date.weekday() + 1) % 7)
     max_col = max((d - start_sunday).days // 7 for d, _ in parsed)
     col_offset = max(0, max_col - (N_COLS - 1))
@@ -102,53 +103,69 @@ def fetch_contributions(username: str) -> tuple[list[list[int]], str]:
     return grid, total_str
 
 
-def build_backdrop_and_rails(p: dict[str, str], mode: str) -> list[str]:
-    """Draw distant Machinarium domes, Hylics horizon ridge, rails, and portals."""
+def _portal_fade(t: float) -> float:
+    """Smooth 0->1->0 fade with zero-opacity buffer across portal teleport seam."""
+    if t < 0.025 or t > 0.975:
+        return 0.0
+    if t < 0.075:
+        return (t - 0.025) / 0.05
+    if t > 0.925:
+        return (0.975 - t) / 0.05
+    return 1.0
+
+
+def build_backdrop_and_rails(p: dict[str, str]) -> list[str]:
+    """Draw subtle Machinarium domes, circular sky arcs, rails, and portals."""
     svg: list[str] = []
-    # Subtle distant Hylics hill contour along y=86..106
+
+    # Subtle Machinarium etched wireframe sky arcs & distant domes
+    svg.append(
+        f'<g stroke="{p["grid"]}" fill="none" stroke-width="0.8" opacity="0.65">'
+        f'<path d="M90,122 A110,75 0 0,1 285,122"/>'
+        f'<path d="M515,122 A130,82 0 0,1 740,122"/>'
+        f'</g>'
+    )
     hill_pts = [
-        (30, 106), (78, 96), (132, 102), (195, 88), (255, 98), (325, 92),
-        (395, 104), (470, 91), (545, 99), (620, 86), (695, 97), (768, 90), (848, 106),
+        (30, 120), (88, 108), (146, 115), (210, 99), (275, 111), (345, 104),
+        (420, 117), (495, 101), (570, 112), (645, 97), (720, 109), (788, 102), (848, 120),
     ]
     svg.append(
-        f'<path d="{polyline_d(hill_pts)}" fill="none" stroke="{p["grid"]}" stroke-width="1.0" stroke-opacity="0.75"/>'
+        f'<path d="{polyline_d(hill_pts)}" fill="none" stroke="{p["grid"]}" stroke-width="0.95" stroke-opacity="0.75"/>'
     )
-
-    # Distant Machinarium observatory domes & smokestacks (subtle background silhouettes)
     svg.append(
-        f'<g stroke="{p["grid_hi"]}" fill="none" stroke-width="0.9" opacity="0.55">'
-        f'<path d="M188,106 L188,89 A13,13 0 0,1 214,89 L214,106"/>'
-        f'<line x1="201" y1="76" x2="201" y2="68"/>'
-        f'<circle cx="201" cy="66.5" r="1.5"/>'
-        f'<rect x="642" y="84" width="8" height="22"/>'
-        f'<path d="M656,106 L656,92 A10,10 0 0,1 676,92 L676,106"/>'
+        f'<g stroke="{p["grid_hi"]}" fill="none" stroke-width="0.9" opacity="0.52">'
+        f'<path d="M188,120 L188,100 A14,14 0 0,1 216,100 L216,120"/>'
+        f'<line x1="202" y1="86" x2="202" y2="77"/>'
+        f'<circle cx="202" cy="75.5" r="1.6"/>'
+        f'<rect x="640" y="96" width="9" height="24"/>'
+        f'<path d="M656,120 L656,103 A11,11 0 0,1 678,103 L678,120"/>'
         f"</g>"
     )
 
-    # Top runway rail (y=108) and bottom promenade rail (y=248)
-    for ry in (108.0, 248.0):
+    # Top ridge rail (y=122) and bottom promenade rail (y=278)
+    for ry in (122.0, 278.0):
         svg.append(
-            f'<line x1="30" y1="{fmt(ry)}" x2="850" y2="{fmt(ry)}" stroke="{p["border_brass"]}" stroke-width="0.9" stroke-opacity="0.7"/>'
+            f'<line x1="30" y1="{fmt(ry)}" x2="850" y2="{fmt(ry)}" stroke="{p["border_brass"]}" stroke-width="0.9" stroke-opacity="0.72"/>'
         )
         for col in range(0, N_COLS, 4):
             tx = GRID_X0 + col * PITCH_X + CELL_SIZE * 0.5
             svg.append(
-                f'<line x1="{fmt(tx)}" y1="{fmt(ry)}" x2="{fmt(tx)}" y2="{fmt(ry + 3.0)}" '
+                f'<line x1="{fmt(tx)}" y1="{fmt(ry)}" x2="{fmt(tx)}" y2="{fmt(ry + 3.2)}" '
                 f'stroke="{p["border_brass"]}" stroke-width="0.7" stroke-opacity="0.5"/>'
             )
 
-    # Miniature glowing portals at both ends of both patrol lanes
+    # Portals at ends of both lanes
     portals = [
-        (28.0, 92.0, p["accent1"]),
-        (852.0, 92.0, p["accent1"]),
-        (28.0, 232.0, p["accent2"]),
-        (852.0, 232.0, p["accent2"]),
+        (28.0, 102.0, p["accent1"]),
+        (852.0, 102.0, p["accent1"]),
+        (28.0, 256.0, p["accent2"]),
+        (852.0, 256.0, p["accent2"]),
     ]
     for px, py, col in portals:
         svg.append(
-            f'<ellipse cx="{fmt(px)}" cy="{fmt(py)}" rx="4.2" ry="15" fill="{p["void"]}" '
-            f'stroke="{col}" stroke-width="1.2" stroke-opacity="0.85"/>'
-            f'<ellipse cx="{fmt(px)}" cy="{fmt(py)}" rx="2.0" ry="10" fill="{col}" fill-opacity="0.22"/>'
+            f'<ellipse cx="{fmt(px)}" cy="{fmt(py)}" rx="4.4" ry="17" fill="{p["void"]}" '
+            f'stroke="{col}" stroke-width="1.2" stroke-opacity="0.88"/>'
+            f'<ellipse cx="{fmt(px)}" cy="{fmt(py)}" rx="2.0" ry="11.5" fill="{col}" fill-opacity="0.24"/>'
         )
 
     return svg
@@ -163,7 +180,6 @@ def build_green_matrix(
     colors = CONTRIB_COLORS[mode]
     svg: list[str] = []
 
-    # Subtle traveling column scanner aligned with Tin-Bot's 14s traversal
     scan_x = []
     scan_op = []
     for fr in range(49):
@@ -194,175 +210,221 @@ def build_green_matrix(
     return svg
 
 
-def _portal_fade(t: float) -> float:
-    """Smooth 0->1->0 fade with zero-opacity buffer across portal teleport seam."""
-    if t < 0.025 or t > 0.975:
-        return 0.0
-    if t < 0.075:
-        return (t - 0.025) / 0.05
-    if t > 0.925:
-        return (0.975 - t) / 0.05
-    return 1.0
-
-
-def build_tin_bot(col_peaks: list[int], p: dict[str, str], mode: str) -> list[str]:
-    """Build Machinarium-inspired Clockwork Tin-Bot running & hopping left-to-right (48 frames)."""
+def build_josef_and_bird(col_peaks: list[int], p: dict[str, str], mode: str) -> list[str]:
+    """Machinarium's Josef + flying mechanical bird running L->R (48 frames)."""
     n_frames = 48
     dur = "14s"
-    ground_y = 108.0
+    ground_y = 122.0
 
-    # Precompute Gaussian hop peaks over columns with level >= 2
     peak_xs = [
         GRID_X0 + c * PITCH_X + CELL_SIZE * 0.5
         for c, lvl in enumerate(col_peaks)
         if lvl >= 2
     ]
 
-    metal_fill = "#8c99a6" if mode == "dark" else "#646e78"
-    metal_stroke = "#d4dce3" if mode == "dark" else "#23282e"
+    # Authentic Machinarium weathered tin & oxidized brass palette
+    tin_light = "#c7bfb1" if mode == "dark" else "#b2aa9c"
+    tin_mid = "#9e9688" if mode == "dark" else "#8a8275"
+    brass_rim = "#c88442" if mode == "dark" else "#a86224"
+    goggle_housing = "#2a2623"
+    goggle_lens = "#ffe6a6"
+    ink = "#201c19" if mode == "dark" else "#1a1714"
 
-    body_frames: list[str] = []
-    head_frames: list[str] = []
-    visor_frames: list[str] = []
-    eyes_frames: list[str] = []
-    ant_frames: list[str] = []
-    leg_b_frames: list[str] = []
-    leg_f_frames: list[str] = []
-    arm_frames: list[str] = []
-    bulb_cx: list[str] = []
-    bulb_cy: list[str] = []
-    spark_cx: list[str] = []
-    spark_cy: list[str] = []
+    # Josef keyframes
+    j_leg_b, j_leg_f = [], []
+    j_arm_b, j_arm_f = [], []
+    j_torso, j_ribs, j_collar = [], [], []
+    j_dome, j_cap, j_seam = [], [], []
+    g1_cx, g1_cy, g2_cx, g2_cy = [], [], [], []
+
+    # Little Mechanical Bird keyframes
+    b_wing_b, b_body, b_beak, b_wing_f, b_feet, b_ant = [], [], [], [], [], []
+    be1_cx, be1_cy, be2_cx, be2_cy = [], [], [], []
+
     op_frames: list[str] = []
 
     for fr in range(n_frames + 1):
-        # Start visible near left-center at t=0, wrapping invisibly inside portals
         t = ((fr % n_frames) / n_frames + 0.18) % 1.0
-        bx = 38.0 + 804.0 * t
-        hop = sum(9.5 * math.exp(-((bx - px) / 14.0) ** 2) for px in peak_xs)
-        hop = min(13.5, hop)
+        bx = 42.0 + 796.0 * t
+        hop = min(13.0, sum(9.2 * math.exp(-((bx - px) / 14.0) ** 2) for px in peak_xs))
         stride = 12.0 * math.pi * t
         bob = abs(math.sin(stride)) * 1.4
+
         foot_y = ground_y - hop
-        hip_y = foot_y - 9.0 - bob
-        lean = 1.6 + 0.08 * hop  # slight forward lean
+        hip_y = foot_y - 11.5 - bob
+        sh_y = hip_y - 11.5
+        lean = 1.4 + 0.06 * hop
 
-        # Torso (riveted rounded box)
-        tx, ty = bx, hip_y - 10.5
-        body_pts = [
-            (tx - 5.2 + lean * 0.5, ty),
-            (tx + 5.2 + lean * 0.5, ty),
-            (tx + 5.6, hip_y),
-            (tx - 5.6, hip_y),
-        ]
-        body_frames.append(polyline_d(body_pts, closed=True))
+        # Skinny cylindrical ribbed tin-can torso (9px wide)
+        tx = bx + lean * 0.4
+        j_torso.append(
+            polyline_d([(tx - 4.5, sh_y), (tx + 4.5, sh_y), (bx + 4.8, hip_y), (bx - 4.8, hip_y)], closed=True)
+        )
+        # 3 accordion ribs across torso (fixed 3-segment M/L signature)
+        r_segs = []
+        for ry_off in (3.2, 6.2, 9.0):
+            rx_l = tx - 4.4
+            rx_r = tx + 4.4
+            ry = sh_y + ry_off
+            r_segs.append(f"M{fmt_pt(rx_l, ry)}L{fmt_pt(rx_r, ry)}")
+        j_ribs.append("".join(r_segs))
 
-        # Domed Head sitting on short accordion neck
-        hx, hy = tx + lean * 0.8, ty - 1.5
-        head_pts = [
-            (hx - 5.6, hy),
-            (hx - 5.6, hy - 6.5),
-            (hx - 3.6, hy - 9.5),
-            (hx + 3.6, hy - 9.5),
-            (hx + 5.6, hy - 6.5),
-            (hx + 5.6, hy),
-        ]
-        head_frames.append(polyline_d(head_pts, closed=True))
-
-        # Visor plate
-        visor_pts = [
-            (hx - 1.5, hy - 7.0),
-            (hx + 4.8, hy - 7.0),
-            (hx + 4.8, hy - 2.6),
-            (hx - 1.5, hy - 2.6),
-        ]
-        visor_frames.append(polyline_d(visor_pts, closed=True))
-
-        # Two tiny glowing eyes inside visor
-        e1 = (hx + 0.5, hy - 4.8)
-        e2 = (hx + 3.2, hy - 4.8)
-        eyes_frames.append(
-            f"M{fmt_pt(e1[0]-0.7, e1[1]-0.7)}L{fmt_pt(e1[0]+0.7, e1[1]-0.7)}"
-            f"L{fmt_pt(e1[0]+0.7, e1[1]+0.7)}L{fmt_pt(e1[0]-0.7, e1[1]+0.7)}Z"
-            f"M{fmt_pt(e2[0]-0.7, e2[1]-0.7)}L{fmt_pt(e2[0]+0.7, e2[1]-0.7)}"
-            f"L{fmt_pt(e2[0]+0.7, e2[1]+0.7)}L{fmt_pt(e2[0]-0.7, e2[1]+0.7)}Z"
+        # Wide flat rimmed flange/collar (17.6px wide)
+        cx_h = bx + lean * 0.9
+        j_collar.append(
+            polyline_d(
+                [(cx_h - 8.8, sh_y - 2.6), (cx_h + 8.8, sh_y - 2.6), (cx_h + 8.8, sh_y), (cx_h - 8.8, sh_y)],
+                closed=True,
+            )
         )
 
-        # Springy bent antenna
-        ax0, ay0 = hx - 0.5, hy - 9.5
-        ax1, ay1 = ax0 - 2.4, ay0 - 4.2 + 0.12 * hop
-        ax2, ay2 = ax1 - 3.5, ay1 - 0.8 + 0.18 * hop
-        ant_frames.append(polyline_d([(ax0, ay0), (ax1, ay1), (ax2, ay2)]))
-        bulb_cx.append(fmt(ax2))
-        bulb_cy.append(fmt(ay2))
+        # Big wide domed helmet head (16.4px wide, 10.5px tall)
+        base_y = sh_y - 2.6
+        dome_pts: list[tuple[float, float]] = [(cx_h - 8.2, base_y)]
+        for i in range(9):
+            ang = math.pi - i * (math.pi / 8.0)  # pi -> 0
+            dome_pts.append((cx_h + 8.2 * math.cos(ang), base_y - 10.2 * math.sin(ang)))
+        j_dome.append(polyline_d(dome_pts, closed=True))
 
-        # Articulated legs
+        # Vertical dome seam
+        j_seam.append(polyline_d([(cx_h + 0.8, base_y - 10.1), (cx_h + 0.8, base_y)]))
+
+        # Centered flared chimney/bulb cap on top of dome
+        cap_y = base_y - 10.1
+        j_cap.append(
+            polyline_d(
+                [(cx_h - 1.6, cap_y), (cx_h - 2.3, cap_y - 3.6), (cx_h + 2.3, cap_y - 3.6), (cx_h + 1.6, cap_y)],
+                closed=True,
+            )
+        )
+
+        # Protruding binocular goggle eyes (facing slightly right)
+        g1_cx.append(fmt(cx_h + 6.2))
+        g1_cy.append(fmt(base_y - 4.0))
+        g2_cx.append(fmt(cx_h + 1.6))
+        g2_cy.append(fmt(base_y - 3.6))
+
+        # Thin articulated pipe legs with boots
         sw1 = math.sin(stride) * 5.2
         lift1 = max(0.0, math.cos(stride)) * 3.0
         sw2 = -sw1
         lift2 = max(0.0, -math.cos(stride)) * 3.0
-
-        leg_b_frames.append(
-            polyline_d([(bx - 1.5, hip_y), (bx - 1.5 + sw2 * 0.55, hip_y + 4.5 - lift2 * 0.5), (bx - 1.5 + sw2, foot_y - lift2)])
+        j_leg_b.append(
+            polyline_d([
+                (bx - 1.6, hip_y),
+                (bx - 1.6 + sw2 * 0.55, hip_y + 5.8 - lift2 * 0.4),
+                (bx - 1.6 + sw2, foot_y - lift2),
+                (bx + 1.2 + sw2, foot_y - lift2),
+            ])
         )
-        leg_f_frames.append(
-            polyline_d([(bx + 1.5, hip_y), (bx + 1.5 + sw1 * 0.55, hip_y + 4.5 - lift1 * 0.5), (bx + 1.5 + sw1, foot_y - lift1)])
+        j_leg_f.append(
+            polyline_d([
+                (bx + 1.6, hip_y),
+                (bx + 1.6 + sw1 * 0.55, hip_y + 5.8 - lift1 * 0.4),
+                (bx + 1.6 + sw1, foot_y - lift1),
+                (bx + 4.4 + sw1, foot_y - lift1),
+            ])
         )
 
-        # Swinging front arm
-        arm_sw = -sw1 * 0.85
-        arm_frames.append(
-            polyline_d([(tx + 1.0, ty + 2.5), (tx + 1.0 + arm_sw * 0.5, ty + 6.5), (tx + 1.0 + arm_sw, ty + 9.5)])
+        # Thin swinging pipe arms + pincer claws
+        asw = -sw1 * 0.9
+        bsw = sw1 * 0.9
+        # Back arm
+        bw_x, bw_y = tx + 2.0 + bsw, sh_y + 10.5
+        j_arm_b.append(
+            f"M{fmt_pt(tx + 2.5, sh_y + 2.0)}L{fmt_pt(tx + 3.0 + bsw * 0.5, sh_y + 6.5)}L{fmt_pt(bw_x, bw_y)}"
+            f"M{fmt_pt(bw_x - 1.2, bw_y + 1.8)}L{fmt_pt(bw_x, bw_y)}L{fmt_pt(bw_x + 1.6, bw_y + 1.4)}"
+        )
+        # Front arm
+        fw_x, fw_y = tx - 1.5 + asw, sh_y + 10.8
+        j_arm_f.append(
+            f"M{fmt_pt(tx - 2.2, sh_y + 2.0)}L{fmt_pt(tx - 2.0 + asw * 0.5, sh_y + 6.6)}L{fmt_pt(fw_x, fw_y)}"
+            f"M{fmt_pt(fw_x - 1.3, fw_y + 1.9)}L{fmt_pt(fw_x, fw_y)}L{fmt_pt(fw_x + 1.7, fw_y + 1.5)}"
         )
 
-        # Trailing exhaust spark
-        spark_cx.append(fmt(bx - 11.0 - 2.5 * math.sin(stride)))
-        spark_cy.append(fmt(hip_y - 2.0 - 2.0 * abs(math.cos(stride))))
+        # === LITTLE MECHANICAL BIRD (flying behind & above Josef) ===
+        bird_x = bx - 25.0
+        bird_y = foot_y - 31.0 + 3.0 * math.sin(18.0 * math.pi * t)
+        flap = math.sin(24.0 * math.pi * t)
+
+        # Back wing
+        b_wing_b.append(
+            polyline_d([(bird_x + 1.0, bird_y - 2.0), (bird_x + 5.5, bird_y - 8.5 + flap * 5.0), (bird_x + 7.5, bird_y - 2.5)], closed=True)
+        )
+        # Barrel tin body (pitched forward slightly)
+        b_body.append(
+            polyline_d([
+                (bird_x - 5.2, bird_y + 2.5),
+                (bird_x - 5.2, bird_y - 3.0),
+                (bird_x - 2.8, bird_y - 6.0),
+                (bird_x + 2.8, bird_y - 6.0),
+                (bird_x + 5.2, bird_y - 3.0),
+                (bird_x + 5.2, bird_y + 2.5),
+                (bird_x + 3.0, bird_y + 4.8),
+                (bird_x - 3.0, bird_y + 4.8),
+            ], closed=True)
+        )
+        # Curved mechanical beak facing right
+        b_beak.append(
+            polyline_d([(bird_x + 4.5, bird_y - 2.0), (bird_x + 9.2, bird_y - 0.5), (bird_x + 4.5, bird_y + 1.2)], closed=True)
+        )
+        # Cute round eyes
+        be1_cx.append(fmt(bird_x + 3.6))
+        be1_cy.append(fmt(bird_y - 3.0))
+        be2_cx.append(fmt(bird_x + 0.6))
+        be2_cy.append(fmt(bird_y - 2.7))
+        # Tiny top antenna
+        b_ant.append(polyline_d([(bird_x - 0.5, bird_y - 6.0), (bird_x - 1.2, bird_y - 9.2)]))
+        # Two tiny dangling feet
+        b_feet.append(
+            f"M{fmt_pt(bird_x - 2.0, bird_y + 4.8)}L{fmt_pt(bird_x - 3.0, bird_y + 8.0)}L{fmt_pt(bird_x - 1.4, bird_y + 8.4)}"
+            f"M{fmt_pt(bird_x + 1.8, bird_y + 4.8)}L{fmt_pt(bird_x + 0.8, bird_y + 8.2)}L{fmt_pt(bird_x + 2.4, bird_y + 8.6)}"
+        )
+        # Foreground flapping wing
+        b_wing_f.append(
+            polyline_d([(bird_x - 1.0, bird_y - 1.0), (bird_x - 9.5, bird_y - 6.0 - flap * 6.5), (bird_x - 4.5, bird_y + 1.5)], closed=True)
+        )
 
         op_frames.append(f"{_portal_fade(t):.2f}")
 
     return [
         f'<g opacity="{op_frames[0]}">',
         f'<animate attributeName="opacity" values="{smil_values(op_frames)}" dur="{dur}" repeatCount="indefinite"/>',
-        # Back leg
-        f'<path d="{leg_b_frames[0]}" fill="none" stroke="{p["ink_muted"]}" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round">'
-        f'<animate attributeName="d" values="{smil_values(leg_b_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        # Torso & brass belt accent
-        f'<path d="{body_frames[0]}" fill="{metal_fill}" stroke="{metal_stroke}" stroke-width="1.0" stroke-linejoin="round">'
-        f'<animate attributeName="d" values="{smil_values(body_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        # Front leg
-        f'<path d="{leg_f_frames[0]}" fill="none" stroke="{metal_stroke}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'
-        f'<animate attributeName="d" values="{smil_values(leg_f_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        # Head
-        f'<path d="{head_frames[0]}" fill="{metal_fill}" stroke="{metal_stroke}" stroke-width="1.0" stroke-linejoin="round">'
-        f'<animate attributeName="d" values="{smil_values(head_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        # Visor & glowing eyes
-        f'<path d="{visor_frames[0]}" fill="{p["void"]}" stroke="{p["border_brass"]}" stroke-width="0.7">'
-        f'<animate attributeName="d" values="{smil_values(visor_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        f'<path d="{eyes_frames[0]}" fill="{p["accent1_hot"]}">'
-        f'<animate attributeName="d" values="{smil_values(eyes_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        # Front arm (brass accent)
-        f'<path d="{arm_frames[0]}" fill="none" stroke="{p["accent1"]}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
-        f'<animate attributeName="d" values="{smil_values(arm_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        # Antenna + glowing bulb
-        f'<path d="{ant_frames[0]}" fill="none" stroke="{metal_stroke}" stroke-width="1.0" stroke-linecap="round">'
-        f'<animate attributeName="d" values="{smil_values(ant_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        f'<circle cx="{bulb_cx[0]}" cy="{bulb_cy[0]}" r="2.0" fill="{p["accent1_hot"]}" stroke="{p["accent1"]}" stroke-width="0.6">'
-        f'<animate attributeName="cx" values="{smil_values(bulb_cx)}" dur="{dur}" repeatCount="indefinite"/>'
-        f'<animate attributeName="cy" values="{smil_values(bulb_cy)}" dur="{dur}" repeatCount="indefinite"/></circle>',
-        # Trailing spark mote
-        f'<circle cx="{spark_cx[0]}" cy="{spark_cy[0]}" r="1.5" fill="{p["accent2"]}" fill-opacity="0.85">'
-        f'<animate attributeName="cx" values="{smil_values(spark_cx)}" dur="{dur}" repeatCount="indefinite"/>'
-        f'<animate attributeName="cy" values="{smil_values(spark_cy)}" dur="{dur}" repeatCount="indefinite"/></circle>',
+        # --- Little Mechanical Bird ---
+        f'<path d="{b_wing_b[0]}" fill="{tin_mid}" stroke="{ink}" stroke-width="0.9" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(b_wing_b)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{b_feet[0]}" fill="none" stroke="{brass_rim}" stroke-width="1.1" stroke-linecap="round"><animate attributeName="d" values="{smil_values(b_feet)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{b_ant[0]}" fill="none" stroke="{ink}" stroke-width="0.9"><animate attributeName="d" values="{smil_values(b_ant)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{b_body[0]}" fill="{tin_light}" stroke="{ink}" stroke-width="1.0" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(b_body)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{b_beak[0]}" fill="{brass_rim}" stroke="{ink}" stroke-width="0.8" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(b_beak)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<circle cx="{be1_cx[0]}" cy="{be1_cy[0]}" r="1.5" fill="{goggle_lens}" stroke="{ink}" stroke-width="0.7"><animate attributeName="cx" values="{smil_values(be1_cx)}" dur="{dur}" repeatCount="indefinite"/><animate attributeName="cy" values="{smil_values(be1_cy)}" dur="{dur}" repeatCount="indefinite"/></circle>',
+        f'<circle cx="{be2_cx[0]}" cy="{be2_cy[0]}" r="1.6" fill="{goggle_lens}" stroke="{ink}" stroke-width="0.7"><animate attributeName="cx" values="{smil_values(be2_cx)}" dur="{dur}" repeatCount="indefinite"/><animate attributeName="cy" values="{smil_values(be2_cy)}" dur="{dur}" repeatCount="indefinite"/></circle>',
+        f'<path d="{b_wing_f[0]}" fill="{tin_mid}" stroke="{ink}" stroke-width="0.95" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(b_wing_f)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        # --- Josef ---
+        f'<path d="{j_arm_b[0]}" fill="none" stroke="{tin_mid}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(j_arm_b)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{j_leg_b[0]}" fill="none" stroke="{tin_mid}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(j_leg_b)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{j_torso[0]}" fill="{tin_mid}" stroke="{ink}" stroke-width="1.0" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(j_torso)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{j_ribs[0]}" fill="none" stroke="{ink}" stroke-width="0.7" stroke-opacity="0.65"><animate attributeName="d" values="{smil_values(j_ribs)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{j_leg_f[0]}" fill="none" stroke="{tin_light}" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(j_leg_f)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{j_collar[0]}" fill="{brass_rim}" stroke="{ink}" stroke-width="0.9" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(j_collar)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{j_cap[0]}" fill="{brass_rim}" stroke="{ink}" stroke-width="0.9" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(j_cap)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{j_dome[0]}" fill="{tin_light}" stroke="{ink}" stroke-width="1.0" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(j_dome)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{j_seam[0]}" fill="none" stroke="{ink}" stroke-width="0.7" stroke-opacity="0.55"><animate attributeName="d" values="{smil_values(j_seam)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        # Binocular goggle housings + warm glowing lenses
+        f'<circle cx="{g1_cx[0]}" cy="{g1_cy[0]}" r="2.7" fill="{goggle_housing}" stroke="{ink}" stroke-width="0.8"><animate attributeName="cx" values="{smil_values(g1_cx)}" dur="{dur}" repeatCount="indefinite"/><animate attributeName="cy" values="{smil_values(g1_cy)}" dur="{dur}" repeatCount="indefinite"/></circle>',
+        f'<circle cx="{g1_cx[0]}" cy="{g1_cy[0]}" r="1.4" fill="{goggle_lens}"><animate attributeName="cx" values="{smil_values(g1_cx)}" dur="{dur}" repeatCount="indefinite"/><animate attributeName="cy" values="{smil_values(g1_cy)}" dur="{dur}" repeatCount="indefinite"/></circle>',
+        f'<circle cx="{g2_cx[0]}" cy="{g2_cy[0]}" r="3.1" fill="{goggle_housing}" stroke="{ink}" stroke-width="0.85"><animate attributeName="cx" values="{smil_values(g2_cx)}" dur="{dur}" repeatCount="indefinite"/><animate attributeName="cy" values="{smil_values(g2_cy)}" dur="{dur}" repeatCount="indefinite"/></circle>',
+        f'<circle cx="{g2_cx[0]}" cy="{g2_cy[0]}" r="1.7" fill="{goggle_lens}"><animate attributeName="cx" values="{smil_values(g2_cx)}" dur="{dur}" repeatCount="indefinite"/><animate attributeName="cy" values="{smil_values(g2_cy)}" dur="{dur}" repeatCount="indefinite"/></circle>',
+        # Front pincer arm
+        f'<path d="{j_arm_f[0]}" fill="none" stroke="{tin_light}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(j_arm_f)}" dur="{dur}" repeatCount="indefinite"/></path>',
         "</g>",
     ]
 
 
-def build_crescent_wanderer(col_peaks: list[int], p: dict[str, str], mode: str) -> list[str]:
-    """Build Hylics 2-inspired Crescent-Horned Wanderer patrolling right-to-left (48 frames)."""
+def build_wayne(col_peaks: list[int], p: dict[str, str], mode: str) -> list[str]:
+    """Hylics 2's Wayne (acid-lemon crescent head, cobalt leather jacket) striding R->L (48 frames)."""
     n_frames = 48
     dur = "16s"
-    ground_y = 248.0
+    ground_y = 278.0
 
     peak_xs = [
         GRID_X0 + c * PITCH_X + CELL_SIZE * 0.5
@@ -370,94 +432,116 @@ def build_crescent_wanderer(col_peaks: list[int], p: dict[str, str], mode: str) 
         if lvl >= 2
     ]
 
-    head_fill = "#f2b949" if mode == "dark" else "#d98718"
-    ink_outline = p["void"] if mode == "dark" else p["ink"]
+    # Authentic Hylics 2 Wayne palette
+    wayne_yellow = "#e9ea2e" if mode == "dark" else "#d9cf12"
+    wayne_shade = "#b5ae18"
+    cobalt_dark = "#1c2a63"
+    cobalt_mid = "#283c8c"
+    cobalt_rim = "#6f90f6" if mode == "dark" else "#16204d"
+    ink = "#0b0d17"
 
-    head_frames: list[str] = []
-    eyes_frames: list[str] = []
-    cloak_frames: list[str] = []
-    collar_frames: list[str] = []
-    leg_b_frames: list[str] = []
-    leg_f_frames: list[str] = []
-    orb_cx: list[str] = []
-    orb_cy: list[str] = []
+    w_leg_b, w_leg_f = [], []
+    w_arm_b, w_arm_f = [], []
+    w_jacket, w_collar = [], []
+    w_head, w_horn_shade, w_eyes = [], [], []
+    orb_cx, orb_cy = [], []
     op_frames: list[str] = []
 
     for fr in range(n_frames + 1):
-        # Start visible near right-center at t=0, patrolling R->L
         t = ((fr % n_frames) / n_frames + 0.34) % 1.0
-        # Patrol Right -> Left
-        wx = 842.0 - 804.0 * t
+        wx = 838.0 - 796.0 * t
         stride = 14.0 * math.pi * t
-        bob = abs(math.sin(stride)) * 1.8
+        bob = abs(math.sin(stride)) * 1.6
+
         foot_y = ground_y
-        hip_y = foot_y - 9.0 - bob
-        sh_y = hip_y - 11.5
+        hip_y = foot_y - 15.0 - bob
+        sh_y = hip_y - 12.5
 
-        # Crescent-Horned Head facing left (direction of travel)
-        hx, hy = wx - 1.0, sh_y - 4.5
-        crescent_pts = [
-            (hx - 10.5, hy - 10.5),  # left horn tip
-            (hx - 6.0, hy - 3.0),
-            (hx - 0.5, hy - 1.0),
-            (hx + 5.5, hy - 3.5),
-            (hx + 10.0, hy - 10.0),  # right horn tip
-            (hx + 8.5, hy - 0.5),
-            (hx + 4.5, hy + 4.5),
-            (hx - 1.0, hy + 5.2),
-            (hx - 6.5, hy + 3.2),
-            (hx - 9.5, hy - 2.0),
-        ]
-        head_frames.append(polyline_d(crescent_pts, closed=True))
-
-        # Two dark dot eyes on crescent face
-        e1 = (hx - 4.2, hy + 0.8)
-        e2 = (hx - 0.8, hy + 1.0)
-        eyes_frames.append(
-            f"M{fmt_pt(e1[0]-0.7, e1[1]-0.7)}L{fmt_pt(e1[0]+0.7, e1[1]-0.7)}"
-            f"L{fmt_pt(e1[0]+0.7, e1[1]+0.7)}L{fmt_pt(e1[0]-0.7, e1[1]+0.7)}Z"
-            f"M{fmt_pt(e2[0]-0.7, e2[1]-0.7)}L{fmt_pt(e2[0]+0.7, e2[1]-0.7)}"
-            f"L{fmt_pt(e2[0]+0.7, e2[1]+0.7)}L{fmt_pt(e2[0]-0.7, e2[1]+0.7)}Z"
+        # Long lanky legs in midnight-cobalt trousers
+        sw = math.sin(stride) * 5.6
+        l1 = max(0.0, math.cos(stride)) * 2.6
+        l2 = max(0.0, -math.cos(stride)) * 2.6
+        w_leg_b.append(
+            polyline_d([
+                (wx + 1.5, hip_y),
+                (wx + 1.5 - sw * 0.5, hip_y + 7.5),
+                (wx + 1.5 - sw, foot_y - l2),
+                (wx - 1.2 - sw, foot_y - l2),
+            ])
+        )
+        w_leg_f.append(
+            polyline_d([
+                (wx - 1.5, hip_y),
+                (wx - 1.5 + sw * 0.5, hip_y + 7.5),
+                (wx - 1.5 + sw, foot_y - l1),
+                (wx - 4.2 + sw, foot_y - l1),
+            ])
         )
 
-        # Flowing Hylics claymation cloak with undulating 6-point hem
-        hem_y = hip_y + 2.5
-        cloak_pts: list[tuple[float, float]] = [
-            (wx - 5.0, sh_y),
-            (wx + 5.5, sh_y),
-            (wx + 11.5, hem_y),
-        ]
-        for i in range(6):
-            u = i / 5.0
-            cx = (wx + 11.5) - u * 18.5
-            cy = hem_y + 2.0 * math.sin(2.0 * math.pi * u + 16.0 * math.pi * t)
-            cloak_pts.append((cx, cy))
-        cloak_frames.append(polyline_d(cloak_pts, closed=True))
-
-        # Trailing burnt-terracotta scarf/collar
-        collar_pts = [
-            (wx - 4.5, sh_y + 0.5),
-            (wx + 4.5, sh_y + 0.5),
-            (wx + 11.0, sh_y + 4.5 + 1.8 * math.sin(16.0 * math.pi * t)),
-            (wx + 2.0, sh_y + 4.0),
-        ]
-        collar_frames.append(polyline_d(collar_pts, closed=True))
-
-        # Striding boots
-        sw = math.sin(stride) * 4.8
-        l1 = max(0.0, math.cos(stride)) * 2.5
-        l2 = max(0.0, -math.cos(stride)) * 2.5
-        leg_b_frames.append(
-            polyline_d([(wx + 1.5, hip_y), (wx + 1.5 - sw * 0.5, hip_y + 4.5), (wx + 1.5 - sw, foot_y - l2)])
+        # Sleek broad-shouldered tapered leather jacket (11.5px shoulders -> 7.5px waist)
+        w_jacket.append(
+            polyline_d([
+                (wx - 5.6, sh_y),
+                (wx + 5.8, sh_y),
+                (wx + 3.8, hip_y + 1.0),
+                (wx - 3.8, hip_y + 1.0),
+            ], closed=True)
         )
-        leg_f_frames.append(
-            polyline_d([(wx - 1.5, hip_y), (wx - 1.5 + sw * 0.5, hip_y + 4.5), (wx - 1.5 + sw, foot_y - l1)])
+        # Popped collar around neck
+        w_collar.append(
+            polyline_d([
+                (wx - 3.2, sh_y + 1.0),
+                (wx - 4.2, sh_y - 3.0),
+                (wx + 4.2, sh_y - 3.0),
+                (wx + 3.5, sh_y + 1.0),
+            ], closed=True)
         )
 
-        # Hovering spirit orb ahead of wanderer, lifting near active green columns
-        ox = wx - 16.0
+        # Lanky swinging arms
+        w_arm_b.append(
+            polyline_d([(wx - 4.2, sh_y + 1.2), (wx - 5.6 - sw * 0.4, sh_y + 7.0), (wx - 6.0 - sw * 0.75, sh_y + 12.5)])
+        )
+        w_arm_f.append(
+            polyline_d([(wx + 4.2, sh_y + 1.2), (wx + 4.0 + sw * 0.4, sh_y + 7.0), (wx + 2.5 + sw * 0.75, sh_y + 12.8)])
+        )
+
+        # Massive thick sculpted acid-lemon crescent-moon head (20px horn span!)
+        hx, hy = wx - 1.0, sh_y - 7.5
+        head_pts = [
+            (hx - 10.2, hy - 8.5),  # left horn tip
+            (hx - 6.8, hy - 2.2),
+            (hx - 2.6, hy + 0.4),
+            (hx + 2.4, hy + 0.2),
+            (hx + 6.4, hy - 2.5),
+            (hx + 10.0, hy - 8.2),  # right horn tip
+            (hx + 9.4, hy - 1.5),
+            (hx + 7.0, hy + 3.6),
+            (hx + 2.8, hy + 6.0),
+            (hx - 2.4, hy + 6.0),
+            (hx - 6.8, hy + 3.6),
+            (hx - 9.4, hy - 1.5),
+        ]
+        w_head.append(polyline_d(head_pts, closed=True))
+
+        # Subtle ochre crescent inner fold / brow shadow
+        w_horn_shade.append(
+            polyline_d([(hx - 6.2, hy + 1.6), (hx - 1.8, hy + 2.6), (hx + 3.2, hy + 1.5)])
+        )
+
+        # Two crisp small eyes tucked low on crescent face
+        e1 = (hx - 3.6, hy + 2.6)
+        e2 = (hx - 0.2, hy + 2.7)
+        w_eyes.append(
+            f"M{fmt_pt(e1[0]-0.7, e1[1]-0.6)}L{fmt_pt(e1[0]+0.7, e1[1]-0.6)}"
+            f"L{fmt_pt(e1[0]+0.7, e1[1]+0.6)}L{fmt_pt(e1[0]-0.7, e1[1]+0.6)}Z"
+            f"M{fmt_pt(e2[0]-0.7, e2[1]-0.6)}L{fmt_pt(e2[0]+0.7, e2[1]-0.6)}"
+            f"L{fmt_pt(e2[0]+0.7, e2[1]+0.6)}L{fmt_pt(e2[0]-0.7, e2[1]+0.6)}Z"
+        )
+
+        # Floating surreal Hylics clay-spark orb ahead of Wayne
+        ox = wx - 16.5
         lift = sum(6.0 * math.exp(-((ox - px) / 16.0) ** 2) for px in peak_xs)
-        oy = sh_y - 1.0 - min(8.0, lift) + 2.2 * math.sin(12.0 * math.pi * t)
+        oy = sh_y + 1.5 - min(8.0, lift) + 2.0 * math.sin(12.0 * math.pi * t)
         orb_cx.append(fmt(ox))
         orb_cy.append(fmt(oy))
 
@@ -466,24 +550,21 @@ def build_crescent_wanderer(col_peaks: list[int], p: dict[str, str], mode: str) 
     return [
         f'<g opacity="{op_frames[0]}">',
         f'<animate attributeName="opacity" values="{smil_values(op_frames)}" dur="{dur}" repeatCount="indefinite"/>',
-        # Striding legs
-        f'<path d="{leg_b_frames[0]}" fill="none" stroke="{p["ink_muted"]}" stroke-width="2.0" stroke-linecap="round">'
-        f'<animate attributeName="d" values="{smil_values(leg_b_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        f'<path d="{leg_f_frames[0]}" fill="none" stroke="{p["ink"]}" stroke-width="2.1" stroke-linecap="round">'
-        f'<animate attributeName="d" values="{smil_values(leg_f_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        # Flowing Hylics verdigris cloak
-        f'<path d="{cloak_frames[0]}" fill="{p["accent2"]}" stroke="{ink_outline}" stroke-width="0.95" stroke-linejoin="round">'
-        f'<animate attributeName="d" values="{smil_values(cloak_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        # Burnt-terracotta scarf/collar
-        f'<path d="{collar_frames[0]}" fill="{p["accent1_deep"]}" stroke="{ink_outline}" stroke-width="0.7" stroke-linejoin="round">'
-        f'<animate attributeName="d" values="{smil_values(collar_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        # Iconic Crescent-Moon Head + eyes
-        f'<path d="{head_frames[0]}" fill="{head_fill}" stroke="{ink_outline}" stroke-width="1.0" stroke-linejoin="round">'
-        f'<animate attributeName="d" values="{smil_values(head_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        f'<path d="{eyes_frames[0]}" fill="{ink_outline}">'
-        f'<animate attributeName="d" values="{smil_values(eyes_frames)}" dur="{dur}" repeatCount="indefinite"/></path>',
-        # Floating spirit orb
-        f'<circle cx="{orb_cx[0]}" cy="{orb_cy[0]}" r="2.6" fill="{p["accent1_hot"]}" stroke="{p["accent2"]}" stroke-width="0.9">'
+        # Back arm & back leg
+        f'<path d="{w_arm_b[0]}" fill="none" stroke="{cobalt_dark}" stroke-width="2.1" stroke-linecap="round"><animate attributeName="d" values="{smil_values(w_arm_b)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{w_leg_b[0]}" fill="none" stroke="{cobalt_dark}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(w_leg_b)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        # Popped collar + sleek cobalt leather jacket
+        f'<path d="{w_collar[0]}" fill="{cobalt_dark}" stroke="{cobalt_rim}" stroke-width="0.9" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(w_collar)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{w_jacket[0]}" fill="{cobalt_mid}" stroke="{cobalt_rim}" stroke-width="1.0" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(w_jacket)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        # Front leg & front arm
+        f'<path d="{w_leg_f[0]}" fill="none" stroke="{cobalt_mid}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(w_leg_f)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{w_arm_f[0]}" fill="none" stroke="{cobalt_rim}" stroke-width="2.0" stroke-linecap="round"><animate attributeName="d" values="{smil_values(w_arm_f)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        # Acid-lemon crescent-moon head + shadow crease + eyes
+        f'<path d="{w_head[0]}" fill="{wayne_yellow}" stroke="{ink}" stroke-width="1.1" stroke-linejoin="round"><animate attributeName="d" values="{smil_values(w_head)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{w_horn_shade[0]}" fill="none" stroke="{wayne_shade}" stroke-width="1.0" stroke-linecap="round"><animate attributeName="d" values="{smil_values(w_horn_shade)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        f'<path d="{w_eyes[0]}" fill="{ink}"><animate attributeName="d" values="{smil_values(w_eyes)}" dur="{dur}" repeatCount="indefinite"/></path>',
+        # Surreal coral-gold clay-spark orb
+        f'<circle cx="{orb_cx[0]}" cy="{orb_cy[0]}" r="2.7" fill="#f26a5b" stroke="#ffe169" stroke-width="0.9">'
         f'<animate attributeName="cx" values="{smil_values(orb_cx)}" dur="{dur}" repeatCount="indefinite"/>'
         f'<animate attributeName="cy" values="{smil_values(orb_cy)}" dur="{dur}" repeatCount="indefinite"/></circle>',
         "</g>",
@@ -496,21 +577,20 @@ def render_contrib_diorama(mode: str, grid: list[list[int]], total_str: str) -> 
     colors = CONTRIB_COLORS[mode]
     col_peaks = [max(col) for col in grid]
 
-    backdrop_svg = "\n  ".join(build_backdrop_and_rails(p, mode))
+    backdrop_svg = "\n  ".join(build_backdrop_and_rails(p))
     matrix_svg = "\n  ".join(build_green_matrix(grid, p, mode))
-    tin_bot_svg = "\n  ".join(build_tin_bot(col_peaks, p, mode))
-    wanderer_svg = "\n  ".join(build_crescent_wanderer(col_peaks, p, mode))
+    josef_svg = "\n  ".join(build_josef_and_bird(col_peaks, p, mode))
+    wayne_svg = "\n  ".join(build_wayne(col_peaks, p, mode))
 
-    # Bottom 5-square legend
     legend_cells = []
     for idx, col in enumerate(colors):
         lx = 758.0 + idx * 13.0
         legend_cells.append(
-            f'<rect x="{fmt(lx)}" y="262.5" width="9.5" height="9.5" rx="2" fill="{col}"/>'
+            f'<rect x="{fmt(lx)}" y="293.5" width="9.5" height="9.5" rx="2" fill="{col}"/>'
         )
     legend_svg = "".join(legend_cells)
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" role="img" aria-label="Live green contribution diorama with animated Tin-Bot and Crescent Wanderer">
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" role="img" aria-label="Live green contribution diorama with Machinarium Josef, mechanical bird, and Hylics 2 Wayne">
   <defs>
     <style>
       .act-pulse {{ animation: actPulse 3.0s ease-in-out infinite; }}
@@ -523,7 +603,7 @@ def render_contrib_diorama(mode: str, grid: list[list[int]], total_str: str) -> 
   <!-- Diorama Plate -->
   <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{HEIGHT - 1}" rx="10" fill="{p['card_bg']}" stroke="{p['border']}" stroke-width="1"/>
 
-  <!-- Machinarium Corner Rivets & Top Brass Accent -->
+  <!-- Machinarium Corner Rivets & Top Green Accent -->
   <rect x="24" y="0.5" width="52" height="2" rx="1" fill="{colors[4]}"/>
   <circle cx="11" cy="11" r="1.4" fill="{p['border_brass']}"/>
   <circle cx="{WIDTH - 11}" cy="11" r="1.4" fill="{p['border_brass']}"/>
@@ -543,14 +623,14 @@ def render_contrib_diorama(mode: str, grid: list[list[int]], total_str: str) -> 
   {matrix_svg}
 
   <!-- Animated Characters -->
-  {tin_bot_svg}
-  {wanderer_svg}
+  {josef_svg}
+  {wayne_svg}
 
   <!-- Bottom Legend Bar -->
-  <text x="24" y="270" font-family="{FONT_MONO}" font-size="9.2" letter-spacing="0.7" fill="{p['ink_dim']}">PATROL: TIN-BOT [UPPER RIDGE]  ·  CRESCENT WANDERER [LOWER RAIL]</text>
-  <text x="750" y="270" text-anchor="end" font-family="{FONT_MONO}" font-size="9" fill="{p['ink_dim']}">LESS</text>
+  <text x="24" y="301" font-family="{FONT_MONO}" font-size="9.2" letter-spacing="0.7" fill="{p['ink_dim']}">PATROL: JOSEF &amp; BIRD [UPPER RIDGE]  ·  WAYNE [LOWER RAIL]</text>
+  <text x="750" y="301" text-anchor="end" font-family="{FONT_MONO}" font-size="9" fill="{p['ink_dim']}">LESS</text>
   {legend_svg}
-  <text x="826" y="270" font-family="{FONT_MONO}" font-size="9" fill="{p['ink_dim']}">MORE</text>
+  <text x="826" y="301" font-family="{FONT_MONO}" font-size="9" fill="{p['ink_dim']}">MORE</text>
 </svg>
 """
 

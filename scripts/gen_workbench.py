@@ -157,9 +157,8 @@ def build_orrery_panel(p: dict[str, str]) -> list[str]:
         f'<text x="{fmt(tx)}" y="66" font-family="{FONT_SANS}" font-size="18" font-weight="700" letter-spacing="-0.3" fill="{p["ink"]}">making weird worlds</text>'
     )
     entries = [
-        ("building", "indie games &amp; physics toys", p["accent1"], 95.0),
-        ("digging", "c++ engines &amp; shaders", p["accent2"], 130.0),
-        ("vibes", "black holes · machinarium · hylics", p["accent1"], 165.0),
+        ("building", "indie games &amp; physics toys", p["accent1"], 96.0),
+        ("digging", "c++ engines &amp; shaders", p["accent2"], 134.0),
     ]
     for key, val, col, ey in entries:
         svg.append(
@@ -167,6 +166,12 @@ def build_orrery_panel(p: dict[str, str]) -> list[str]:
             f'<text x="{fmt(tx + 13)}" y="{fmt(ey - 0.5)}" font-family="{FONT_MONO}" font-size="9.5" font-weight="700" letter-spacing="0.8" fill="{col}">{key.upper()}</text>'
             f'<text x="{fmt(tx + 13)}" y="{fmt(ey + 14.5)}" font-family="{FONT_SANS}" font-size="11.5" fill="{p["ink_muted"]}">{val}</text>'
         )
+
+    svg.append(
+        f'<text x="{fmt(tx)}" y="178" font-family="{FONT_SANS}" font-size="11" fill="{p["ink_muted"]}">'
+        f'inspired from hylics, machinarium <tspan fill="{p["accent1"]}" font-weight="600">&lt;3</tspan>'
+        f'</text>'
+    )
 
     svg.append(
         f'<line x1="{fmt(tx)}" y1="194" x2="{fmt(x0 + 226)}" y2="194" stroke="{p["border"]}" stroke-width="0.8"/>'
