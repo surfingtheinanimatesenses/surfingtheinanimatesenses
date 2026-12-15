@@ -21,7 +21,7 @@
   <!-- Header -->
   <circle cx="28" cy="24.5" r="2.8" fill="#216e39" class="act-pulse"/>
   <text x="39" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="1.3" fill="#9e9588">05 // CONTRIBUTION DIORAMA</text>
-  <text x="856" y="28" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" letter-spacing="0.8" fill="#696055">148 CONTRIBUTIONS  ·  LAST 52 WEEKS  ·  LIVE SYNC</text>
+  <text x="856" y="28" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.5" letter-spacing="0.8" fill="#696055">149 CONTRIBUTIONS  ·  LAST 52 WEEKS  ·  LIVE SYNC</text>
   <line x1="24" y1="41" x2="856" y2="41" stroke="#dfd8cc" stroke-width="0.8"/>
 
   <!-- Horizon, Rails & Wormhole Portals -->
@@ -431,7 +431,7 @@
   <rect x="807.5" y="212.0" width="11.2" height="11.2" rx="2.3" fill="#9be9a8"/>
   <rect x="822.5" y="128.0" width="11.2" height="11.2" rx="2.3" fill="#ebe8e0"/>
   <rect x="822.5" y="142.0" width="11.2" height="11.2" rx="2.3" fill="#ebe8e0"/>
-  <rect x="822.5" y="156.0" width="11.2" height="11.2" rx="2.3" fill="#ebe8e0"/>
+  <rect x="822.5" y="156.0" width="11.2" height="11.2" rx="2.3" fill="#9be9a8"/>
   <rect x="822.5" y="170.0" width="11.2" height="11.2" rx="2.3" fill="#ebe8e0"/>
   <rect x="822.5" y="184.0" width="11.2" height="11.2" rx="2.3" fill="#ebe8e0"/>
   <rect x="822.5" y="198.0" width="11.2" height="11.2" rx="2.3" fill="#ebe8e0"/>
